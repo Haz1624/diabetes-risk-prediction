@@ -1,0 +1,59 @@
+{
+  "model": "random_forest",
+  "threshold": 0.46,
+  "features": [
+    "age",
+    "male",
+    "polyuria",
+    "polydipsia",
+    "sudden_weight_loss",
+    "weakness",
+    "polyphagia",
+    "genital_thrush",
+    "visual_blurring",
+    "itching",
+    "irritability",
+    "delayed_healing",
+    "partial_paresis",
+    "muscle_stiffness",
+    "alopecia",
+    "obesity"
+  ],
+  "cv": {
+    "logistic_regression": {
+      "roc_auc": 0.9593783068783069,
+      "accuracy": 0.8885,
+      "recall": 0.9131746031746033,
+      "precision": 0.9268628518167451,
+      "roc_auc_std": 0.023554016113025492
+    },
+    "random_forest": {
+      "roc_auc": 0.97243080993081,
+      "accuracy": 0.9105,
+      "recall": 0.9384920634920636,
+      "precision": 0.9349538599331703,
+      "roc_auc_std": 0.019490021503698284
+    }
+  },
+  "test": {
+    "rows": 51,
+    "threshold": 0.46,
+    "roc_auc": 0.9678571428571429,
+    "accuracy": 0.9019607843137255,
+    "sensitivity_recall": 0.9142857142857143,
+    "specificity": 0.875,
+    "precision": 0.9411764705882353,
+    "f1": 0.927536231884058,
+    "confusion_matrix": {
+      "tn": 14,
+      "fp": 2,
+      "fn": 3,
+      "tp": 32
+    }
+  },
+  "duplicate_leakage_demo": {
+    "naive_test_accuracy": 0.9807692307692307,
+    "test_rows_also_in_train": 72,
+    "test_rows": 104
+  }
+}
