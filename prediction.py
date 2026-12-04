@@ -36,6 +36,55 @@ def predict_risk(age: int, male: bool, symptoms: dict[str, bool]) -> dict:
             "level": risk_level(p, meta["threshold"])}
 
 
+SHORT_LABELS = {
+    "polyuria": "Frequent urination",
+    "polydipsia": "Excessive thirst",
+    "sudden_weight_loss": "Sudden weight loss",
+    "weakness": "Weakness or fatigue",
+    "polyphagia": "Excessive hunger",
+    "genital_thrush": "Genital thrush",
+    "visual_blurring": "Blurred vision",
+    "itching": "Persistent itching",
+    "irritability": "Irritability",
+    "delayed_healing": "Slow wound healing",
+    "partial_paresis": "Partial muscle weakness",
+    "muscle_stiffness": "Muscle stiffness",
+    "alopecia": "Hair loss",
+    "obesity": "Obesity",
+}
+
+
+def explain_factors(age: int, male: bool, symptoms: dict[str, bool]) -> list[dict]:
+    """How much each reported symptom moves this person's estimate.
+
+    For every symptom answered 'Yes', re-run the model with that one symptom set to 'No';
+    the difference (in percentage points) is its effect. Sorted largest first.
+    """
+    base = predict_risk(age, male, symptoms)["probability"]
+    effects = []
+    for name, present in symptoms.items():
+        if not present:
+            continue
+        without = predict_risk(age, male, {**symptoms, name: False})["probability"]
+        effects.append({"symptom": name, "label": SHORT_LABELS[name], "effect": base - without})
+    return sorted(effects, key=lambda e: e["effect"], reverse=True)
+
+
+@lru_cache(maxsize=1)
+def symptom_prevalence() -> pd.DataFrame:
+    """Share of diabetic vs non-diabetic patients in the dataset who reported each symptom."""
+    df = pd.concat([pd.read_csv(config.TRAIN_CSV), pd.read_csv(config.TEST_CSV)])
+    rows = []
+    for clean, _ in config.SYMPTOMS.values():
+        rows.append({
+            "symptom": clean,
+            "label": SHORT_LABELS[clean],
+            "diabetic": float(df.loc[df[config.TARGET] == 1, clean].mean()),
+            "not_diabetic": float(df.loc[df[config.TARGET] == 0, clean].mean()),
+        })
+    return pd.DataFrame(rows)
+
+
 if __name__ == "__main__":
     print(predict_risk(45, True, {"polyuria": True, "polydipsia": True}))
     print(predict_risk(30, True, {}))
